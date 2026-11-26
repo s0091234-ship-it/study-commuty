@@ -1,0 +1,64 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String   @default("user")
+  avatar    String?  @default("🏌️")
+  handicap  Int?     @default(90)
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+
+  posts     Post[]
+  comments  Comment[]
+}
+
+model Post {
+  id        String        @id @default(cuid())
+  category  String
+  title     String
+  content   String
+  isPinned  Boolean       @default(false)
+  viewCount Int           @default(0)
+  likeCount Int           @default(0)
+  createdAt DateTime      @default(now())
+
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  roundingMeta RoundingMeta?
+  comments     Comment[]
+}
+
+model RoundingMeta {
+  id                  String @id @default(cuid())
+  postId              String @unique
+  post                Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  golfCourse          String
+  date                String
+  teeTime             String
+  targetHandicap      String
+  maxParticipants     Int    @default(4)
+  currentParticipants Int    @default(1)
+  cost                String
+  status              String @default("recruiting")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+}

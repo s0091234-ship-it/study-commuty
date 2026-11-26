@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --apple-ink: #1d1d1f;
+  --apple-gray-mid: #707070;
+  --apple-gray-deep: #474747;
+  --apple-hairline: #e5e5ea;
+  --apple-canvas: #f5f5f7;
+  --apple-paper: #ffffff;
+  --apple-wash: #e8e8ed;
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+  --apple-link: #0066cc;
+  --apple-ember: #b64400;
+}
+
+body {
+  background-color: #ffffff;
+  color: var(--apple-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Apple typography tracking adjustments */
+.tracking-apple-display {
+  letter-spacing: -0.025em;
+}
+
+.tracking-apple-body {
+  letter-spacing: -0.015em;
+}
+
+/* Custom scrollbar for clean minimal look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f5f7;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d1d6;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #999999;
+}

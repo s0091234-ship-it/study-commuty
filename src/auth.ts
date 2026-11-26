@@ -1,0 +1,56 @@
+import NextAuth from 'next-auth';
+import Google from 'next-auth/providers/google';
+import { prisma } from '@/lib/prisma';
+
+export const { handlers, signIn, signOut, auth } = NextAuth({
+  providers: [
+    Google({
+      clientId: process.env.AUTH_GOOGLE_ID,
+      clientSecret: process.env.AUTH_GOOGLE_SECRET,
+    }),
+  ],
+  callbacks: {
+    async signIn({ user }) {
+      if (!user.email) return false;
+      try {
+        // Upsert user into database
+        let dbUser = await prisma.user.findUnique({
+          where: { email: user.email.toLowerCase() },
+        });
+
+        if (!dbUser) {
+          dbUser = await prisma.user.create({
+            data: {
+              name: user.name || '골퍼',
+              email: user.email.toLowerCase(),
+              avatar: user.image || '🌐',
+              role: 'user',
+              status: 'active',
+              handicap: 90,
+            },
+          });
+        } else if (dbUser.status === 'suspended') {
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.error('Error syncing Google user to DB:', err);
+        return false;
+      }
+    },
+    async session({ session }) {
+      if (session.user?.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: session.user.email.toLowerCase() },
+        });
+        if (dbUser) {
+          (session.user as any).id = dbUser.id;
+          (session.user as any).role = dbUser.role;
+          (session.user as any).status = dbUser.status;
+          (session.user as any).handicap = dbUser.handicap;
+        }
+      }
+      return session;
+    },
+  },
+});
