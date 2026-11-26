@@ -2,6 +2,23 @@ import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
 import { prisma } from '@/lib/prisma';
 
+// Sanitize any invalid NEXTAUTH_URL or AUTH_URL set in environment
+['NEXTAUTH_URL', 'AUTH_URL'].forEach((key) => {
+  if (process.env[key]) {
+    try {
+      new URL(process.env[key]!);
+    } catch {
+      delete process.env[key];
+    }
+  }
+});
+
+if (!process.env.NEXTAUTH_URL && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  process.env.NEXTAUTH_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+} else if (!process.env.NEXTAUTH_URL && process.env.VERCEL_URL) {
+  process.env.NEXTAUTH_URL = `https://${process.env.VERCEL_URL}`;
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
   secret: process.env.AUTH_SECRET || 'birdie-club-super-secret-key-32chars-min-2026',
