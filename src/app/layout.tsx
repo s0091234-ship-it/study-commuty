@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: '동반자 라운딩 조인, 장비 시타 리뷰, 골프 팁까지 가장 감각적이고 편리하게 즐기는 골프 밴드 커뮤니티',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function RootLayout({
   children,
 }: {
