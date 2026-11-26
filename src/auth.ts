@@ -3,6 +3,8 @@ import Google from 'next-auth/providers/google';
 import { prisma } from '@/lib/prisma';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
+  secret: process.env.AUTH_SECRET || 'birdie-club-super-secret-key-32chars-min-2026',
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
